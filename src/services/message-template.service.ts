@@ -104,13 +104,13 @@ Terima kasih.`,
 *Kategori:* {{category}}
 ─────────────────`,
 
-  service_order_masuk: `🔧 *TANDA TERIMA SERVICE*
+  service_order_masuk: `🧾 *TANDA TERIMA ORDER*
 ─────────────────
-*No Service:* {{code}}
+*No Order:* {{code}}
 *Tanggal:* {{date}}
 *Pelanggan:* {{customer_name}}
-*Perangkat:* {{device}}
-*Kerusakan:* {{problem}}
+*Item / Pesanan:* {{device}}
+*Keterangan:* {{problem}}
 ─────────────────
 *Estimasi Selesai:* {{estimated_completion}}
 *Estimasi Biaya:* {{cost}}
@@ -119,100 +119,100 @@ Terima kasih.`,
 ─────────────────
 Mohon konfirmasi jika setuju dengan estimasi di atas. Terima kasih.`,
 
-  service_order_persetujuan: `⚠️ *KONFIRMASI PERSETUJUAN SERVICE*
+  service_order_persetujuan: `⚠️ *KONFIRMASI PERSETUJUAN*
 ─────────────────
-*No Service:* {{code}}
+*No Order:* {{code}}
 *Pelanggan:* {{customer_name}}
-*Perangkat:* {{device}}
-*Hasil Pengecekan:* {{problem}}
+*Item / Pesanan:* {{device}}
+*Keterangan:* {{problem}}
 ─────────────────
 *Estimasi Biaya:* {{cost}}
 *Estimasi Selesai:* {{estimated_completion}}
 *Catatan:* {{notes}}
 ─────────────────
-Mohon balas *SETUJU* jika biaya di atas disetujui agar teknisi kami dapat segera mulai mengerjakan. Terima kasih.`,
+Mohon balas *SETUJU* jika biaya di atas disetujui agar kami dapat segera mulai mengerjakan. Terima kasih.`,
 
-  service_order_dikerjakan: `⚙️ *PROGRES PENGERJAAN SERVICE*
+  service_order_dikerjakan: `⚙️ *PROGRES PENGERJAAN*
 ─────────────────
-*No Service:* {{code}}
+*No Order:* {{code}}
 *Pelanggan:* {{customer_name}}
-*Perangkat:* {{device}}
+*Item / Pesanan:* {{device}}
 *Status:* Sedang Dikerjakan
 ─────────────────
-*Catatan Teknisi:* {{notes}}
+*Catatan:* {{notes}}
 *Estimasi Selesai:* {{estimated_completion}}
 ─────────────────
-Perangkat Anda saat ini sedang dikerjakan oleh teknisi kami. Kami akan mengabari Anda segera setelah selesai. Terima kasih.`,
+Pesanan Anda saat ini sedang dikerjakan. Kami akan mengabari Anda segera setelah selesai. Terima kasih.`,
 
-  service_order_selesai: `✅ *SERVICE SELESAI & SIAP DIAMBIL*
+  service_order_selesai: `✅ *ORDER SELESAI & SIAP DIAMBIL*
 ─────────────────
-*No Service:* {{code}}
+*No Order:* {{code}}
 *Pelanggan:* {{customer_name}}
-*Perangkat:* {{device}}
+*Item / Pesanan:* {{device}}
 ─────────────────
-Pekerjaan telah selesai dan perangkat siap diambil di toko.
+Pekerjaan telah selesai dan pesanan siap diambil.
 *Total Biaya:* {{total}}
 *Sudah Dibayar:* {{paid}}
 *Sisa Tagihan:* {{remaining}}
 *Garansi:* {{warranty}}
 ─────────────────
-Silakan tunjukkan pesan ini atau nomor service saat pengambilan. Terima kasih.`,
+Silakan tunjukkan pesan ini atau nomor order saat pengambilan. Terima kasih.`,
 
-  service_order_diambil: `🤝 *PENYERAHAN UNIT SERVICE*
+  service_order_diambil: `🤝 *PENYERAHAN PESANAN*
 ─────────────────
-*No Service:* {{code}}
+*No Order:* {{code}}
 *Pelanggan:* {{customer_name}}
-*Perangkat:* {{device}}
+*Item / Pesanan:* {{device}}
 ─────────────────
-Unit servis telah diserahkan kepada pelanggan.
+Pesanan telah diserahkan kepada pelanggan.
 *Total Biaya:* {{total}}
 *Sudah Dibayar:* {{paid}}
 *Sisa Tagihan:* {{remaining}}
-*Garansi Servis:* {{warranty}}
+*Garansi:* {{warranty}}
 ─────────────────
-Terima kasih telah mempercayakan perbaikan kepada kami. Simpan pesan ini sebagai bukti garansi servis Anda.`,
+Terima kasih telah mempercayakan pesanan Anda kepada kami. Simpan pesan ini sebagai bukti garansi.`,
 
-  service_order_pengingat: `🔔 *PENGINGAT PENGAMBILAN UNIT SERVICE*
+  service_order_pengingat: `🔔 *PENGINGAT PENGAMBILAN*
 ─────────────────
-*No Service:* {{code}}
+*No Order:* {{code}}
 *Pelanggan:* {{customer_name}}
-*Perangkat:* {{device}}
+*Item / Pesanan:* {{device}}
 ─────────────────
-Halo Kak {{customer_name}}, kami menginformasikan bahwa perbaikan perangkat Anda telah *SELESAI* dan siap diambil di toko.
+Halo Kak {{customer_name}}, kami menginformasikan bahwa pesanan Anda telah *SELESAI* dan siap diambil.
 
 *Total Biaya:* {{total}}
 *Sudah Dibayar:* {{paid}}
 *Sisa Tagihan:* {{remaining}}
 *Garansi:* {{warranty}}
 ─────────────────
-Silakan datang ke toko kami dengan menunjukkan nomor servis ini saat pengambilan. Terima kasih!`,
+Silakan datang ke toko kami dengan menunjukkan nomor order ini saat pengambilan. Terima kasih!`,
 
-  service_order_garansi: `🛡️ *STATUS GARANSI SERVICE*
+  service_order_garansi: `🛡️ *STATUS GARANSI*
 ─────────────────
-*No Service:* {{code}}
+*No Order:* {{code}}
 *Pelanggan:* {{customer_name}}
-*Perangkat:* {{device}}
+*Item / Pesanan:* {{device}}
 *Status Garansi:* {{warranty}}
 ─────────────────
 *Catatan:* {{notes}}
 ─────────────────
-Simpan bukti pesan ini untuk klaim garansi service Anda. Terima kasih telah mempercayakan perbaikan kepada kami.`,
+Simpan bukti pesan ini untuk klaim garansi Anda. Terima kasih telah mempercayakan pesanan kepada kami.`,
 
-  service_order_batal: `❌ *PEMBATALAN SERVICE*
+  service_order_batal: `❌ *PEMBATALAN ORDER*
 ─────────────────
-*No Service:* {{code}}
+*No Order:* {{code}}
 *Pelanggan:* {{customer_name}}
-*Perangkat:* {{device}}
+*Item / Pesanan:* {{device}}
 ─────────────────
 *Alasan Batal:* {{notes}}
 ─────────────────
-Perbaikan untuk perangkat ini telah dibatalkan. Silakan mengambil unit kembali di toko kami. Terima kasih.`,
+Pesanan ini telah dibatalkan. Silakan hubungi kami untuk tindak lanjut. Terima kasih.`,
 
-  service_order_status: `📋 *UPDATE STATUS SERVICE*
+  service_order_status: `📋 *UPDATE STATUS ORDER*
 ─────────────────
-*No Service:* {{code}}
+*No Order:* {{code}}
 *Pelanggan:* {{customer_name}}
-*Perangkat:* {{device}}
+*Item / Pesanan:* {{device}}
 *Status:* {{status}}
 ─────────────────
 *Catatan:* {{notes}}
@@ -220,7 +220,7 @@ Perbaikan untuk perangkat ini telah dibatalkan. Silakan mengambil unit kembali d
 *Estimasi Biaya:* {{cost}}
 *Sisa Tagihan:* {{remaining}}
 ─────────────────
-Terima kasih telah mempercayakan perbaikan kepada kami.`,
+Terima kasih telah mempercayakan pesanan kepada kami.`,
 }
 
 function renderTemplate(template: string, variables: Record<string, string>): string {

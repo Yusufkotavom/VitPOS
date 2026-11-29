@@ -32,6 +32,7 @@ import { createCustomerId } from '@/features/catalog/lib/entity-id'
 import { customerFormSchema, customerInitialValues, customerStatusOptions, mapCustomerFormToRecord, type CustomerFormValues } from '@/features/customers/schemas/customer-form-schema'
 import { useServiceOrderCreateStore } from '@/features/service-orders/stores/service-order-create-store'
 import { useServiceVertical } from '@/features/service-orders/hooks/use-service-vertical'
+import { DEVICE_FIELD_KEYS, isDeviceIntakeField, resolveJobSubject } from '@/features/service-orders/lib/vertical-config'
 import { JobLineEditor } from '@/features/service-orders/components/job-line-editor'
 import { JobCatalogPicker } from '@/features/service-orders/components/job-catalog-picker'
 import { SocPaymentSummary } from '@/features/service-orders/components/soc-payment-summary'
@@ -143,9 +144,12 @@ export function ServiceOrderCreatePage() {
           <span className="font-medium">{store.jobCategory || '-'}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-muted-foreground">{t('service_orders.device')}</span>
+          <span className="text-muted-foreground">{vertical.subjectLabel}</span>
           <span className="max-w-[60%] truncate text-right font-medium">
-            {[store.deviceBrand, store.deviceModel].filter(Boolean).join(' ') || '-'}
+            {resolveJobSubject(
+              { deviceBrand: store.deviceBrand, deviceModel: store.deviceModel, jobCategory: store.jobCategory, details: store.details },
+              vertical,
+            ) || '-'}
           </span>
         </div>
         <div className="flex justify-between">
@@ -208,11 +212,11 @@ export function ServiceOrderCreatePage() {
 
       <main className="mx-auto grid max-w-6xl gap-4 p-4 lg:grid-cols-[1fr_320px]">
         <div className="space-y-4">
-          {/* 1. Pelanggan & Perangkat */}
+          {/* 1. Pelanggan & Detail */}
           <Card className="gap-4 p-4">
             <div className="flex items-center gap-2">
               <span className="flex size-6 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">1</span>
-              <h2 className="text-sm font-semibold">{t('service_orders.section_customer_device')}</h2>
+              <h2 className="text-sm font-semibold">{vertical.sectionCustomerLabel}</h2>
             </div>
 
             <div className="space-y-1">
@@ -273,10 +277,9 @@ export function ServiceOrderCreatePage() {
                 </Select>
               </div>
               {vertical.intakeFields.map((field) => {
-                const deviceFieldKeys = ['deviceBrand', 'deviceModel', 'deviceSerial', 'accessories'] as const
-                const isDeviceField = (deviceFieldKeys as readonly string[]).includes(field.key)
+                const isDeviceField = isDeviceIntakeField(field.key)
                 const value = isDeviceField
-                  ? (store[field.key as typeof deviceFieldKeys[number]] ?? '')
+                  ? (store[field.key as (typeof DEVICE_FIELD_KEYS)[number]] ?? '')
                   : (store.details[field.key] ?? '')
 
                 return (
@@ -287,7 +290,7 @@ export function ServiceOrderCreatePage() {
                       value={value}
                       onChange={(event) => {
                         if (isDeviceField) {
-                          store.setDeviceField(field.key as typeof deviceFieldKeys[number], event.target.value)
+                          store.setDeviceField(field.key as (typeof DEVICE_FIELD_KEYS)[number], event.target.value)
                         } else {
                           store.setDetail(field.key, event.target.value)
                         }
@@ -299,12 +302,12 @@ export function ServiceOrderCreatePage() {
                 )
               })}
               <div className="space-y-1">
-                <Label htmlFor="soc-technician" className="text-xs text-muted-foreground">{t('service_orders.technician')}</Label>
+                <Label htmlFor="soc-technician" className="text-xs text-muted-foreground">{vertical.technicianLabel}</Label>
                 <Input
                   id="soc-technician"
                   value={store.technicianName}
                   onChange={(event) => store.setTechnicianName(event.target.value)}
-                  placeholder={t('service_orders.technician_placeholder')}
+                  placeholder={vertical.technicianPlaceholder}
                   className="h-10"
                 />
               </div>
@@ -423,7 +426,7 @@ export function ServiceOrderCreatePage() {
                     onChange={(changes) => store.updateLine(line.id, changes)}
                     onRemove={() => store.removeLine(line.id)}
                     onSaveAsCatalog={() => {
-                      saveJobLineAsCatalogService(line, store.jobCategory || 'Jasa Servis')
+                      saveJobLineAsCatalogService(line, store.jobCategory || vertical.jobCategoryLabel)
                         .then(() => toast.success(t('service_orders.saved_as_service')))
                         .catch((error) => toast.error(error instanceof Error ? error.message : t('common.error_generic')))
                     }}

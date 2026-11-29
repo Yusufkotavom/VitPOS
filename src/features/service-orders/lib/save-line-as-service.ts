@@ -3,7 +3,7 @@ import { requireActiveTenantId } from '@/features/auth/stores/auth-store'
 import { createProductId } from '@/features/catalog/lib/entity-id'
 import type { LocalJobLine, LocalProduct } from '@/services/local-db/schema'
 
-export async function saveJobLineAsCatalogService(line: LocalJobLine, category = 'Jasa Servis'): Promise<LocalProduct> {
+export async function saveJobLineAsCatalogService(line: LocalJobLine, category = 'Jasa'): Promise<LocalProduct> {
   const tenantId = requireActiveTenantId()
 
   const product: LocalProduct = {

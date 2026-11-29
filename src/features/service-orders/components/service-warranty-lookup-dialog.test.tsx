@@ -72,7 +72,7 @@ describe('ServiceWarrantyLookupDialog', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByText('Cek Garansi Servis Cepat')).toBeDefined()
+    expect(screen.getByText('Cek Garansi Cepat')).toBeDefined()
 
     const searchInput = screen.getByPlaceholderText(
       /Scan barcode nota \/ ketik SRV-0001/i,

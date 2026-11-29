@@ -45,6 +45,7 @@ import {
   resolveServiceWarranty,
 } from '@/features/service-orders/lib/warranty'
 import { normalizeJobLines } from '@/features/service-orders/lib/job-lines'
+import { resolveJobSubject } from '@/features/service-orders/lib/vertical-config'
 import type {
   LocalServiceOrder,
   ServiceOrderStatus,
@@ -84,10 +85,7 @@ async function renderOrderWaMessage(
   return messageTemplateService.render(templateType, {
     code: order.code,
     customer_name: order.customerName,
-    device:
-      [order.deviceBrand, order.deviceModel].filter(Boolean).join(' ') ||
-      order.jobCategory ||
-      order.description,
+    device: resolveJobSubject(order) || order.jobCategory || order.description,
     problem: order.complaint || order.description,
     status: targetStatus,
     notes: statusNote.trim() || '-',
@@ -269,7 +267,7 @@ export function ServiceOrderStatusDialog({
         // Fallback message if template render fails
         if (active) {
           setWaMessage(
-            `Halo ${order.customerName}, status servis ${order.code} saat ini: *${targetStatus}*. Catatan: ${statusNote || '-'}. Terima kasih.`,
+            `Halo ${order.customerName}, status order ${order.code} saat ini: *${targetStatus}*. Catatan: ${statusNote || '-'}. Terima kasih.`,
           )
         }
       } finally {
@@ -475,7 +473,7 @@ export function ServiceOrderStatusDialog({
             </div>
             <div>
               <DialogTitle className="text-base font-semibold">
-                {isCurrent ? 'Kirim WhatsApp Servis' : 'Ubah Status & Kirim WhatsApp'}
+                {isCurrent ? 'Kirim WhatsApp' : 'Ubah Status & Kirim WhatsApp'}
               </DialogTitle>
               <DialogDescription className="text-xs">
                 {order.code} · {order.customerName} · Status saat ini:{' '}
@@ -489,7 +487,7 @@ export function ServiceOrderStatusDialog({
           {/* Pilih Status Baru */}
           <div className="space-y-2">
             <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Status Servis
+              Status Pengerjaan
             </Label>
             <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
               {ALL_STATUSES.map((status) => {
@@ -536,7 +534,7 @@ export function ServiceOrderStatusDialog({
                 />
                 <Label htmlFor="dialog-has-warranty" className="text-xs font-semibold text-amber-900 dark:text-amber-200 flex items-center gap-1.5 cursor-pointer">
                   <ShieldCheck className="size-3.5" />
-                  Berikan Garansi Servis
+                  Berikan Garansi
                 </Label>
               </div>
 
@@ -566,8 +564,8 @@ export function ServiceOrderStatusDialog({
                   </div>
                   <p className="text-[11px] text-muted-foreground">
                     {targetStatus === 'Selesai'
-                      ? 'Garansi disiapkan untuk pelanggan dan mulai aktif saat barang diambil.'
-                      : 'Garansi resmi aktif mulai tanggal penyerahan unit ini.'}
+                      ? 'Garansi disiapkan untuk pelanggan dan mulai aktif saat pesanan diambil.'
+                      : 'Garansi resmi aktif mulai tanggal penyerahan ini.'}
                   </p>
                 </div>
               )}
@@ -584,7 +582,7 @@ export function ServiceOrderStatusDialog({
                 id="dialog-status-note"
                 value={statusNote}
                 onChange={(e) => setStatusNote(e.target.value)}
-                placeholder="Contoh: Menunggu suku cadang LCD tiba / Pengerjaan selesai dites normal..."
+                placeholder="Contoh: Menunggu bahan tiba / Pengerjaan selesai dites normal..."
                 className="min-h-[58px] text-xs resize-none"
               />
               <p className="text-[11px] text-muted-foreground">
@@ -593,13 +591,13 @@ export function ServiceOrderStatusDialog({
             </div>
             <div className="space-y-1">
               <Label htmlFor="dialog-technician" className="text-xs font-medium">
-                Teknisi Bertugas
+                Petugas / Teknisi
               </Label>
               <Input
                 id="dialog-technician"
                 value={technician}
                 onChange={(e) => setTechnician(e.target.value)}
-                placeholder="Nama teknisi..."
+                placeholder="Nama petugas..."
                 className="h-8 text-xs"
               />
             </div>
@@ -686,22 +684,22 @@ export function ServiceOrderStatusDialog({
                         Menunggu Persetujuan (Konfirmasi Biaya)
                       </SelectItem>
                       <SelectItem value="service_order_dikerjakan">
-                        Sedang Dikerjakan (Proses Servis)
+                        Sedang Dikerjakan
                       </SelectItem>
                       <SelectItem value="service_order_selesai">
-                        Service Selesai (Siap Diambil di Toko)
+                        Order Selesai (Siap Diambil)
                       </SelectItem>
                       <SelectItem value="service_order_pengingat">
-                        Pengingat Pengambilan (Follow-up Unit Selesai)
+                        Pengingat Pengambilan (Follow-up)
                       </SelectItem>
                       <SelectItem value="service_order_diambil">
                         Sudah Diambil (Penyerahan ke Pelanggan)
                       </SelectItem>
                       <SelectItem value="service_order_garansi">
-                        Garansi Servis (Status & Klaim)
+                        Garansi (Status & Klaim)
                       </SelectItem>
                       <SelectItem value="service_order_batal">
-                        Pembatalan Servis
+                        Pembatalan Order
                       </SelectItem>
                       <SelectItem value="service_order_masuk">
                         Tanda Terima (Masuk)

@@ -46,6 +46,7 @@ import { serviceOrderRepository } from '@/services/local-db/repository'
 import { requireActiveTenantId } from '@/features/auth/stores/auth-store'
 import { useServiceOrder } from '@/features/service-orders/hooks/use-service-order'
 import { useServiceVertical } from '@/features/service-orders/hooks/use-service-vertical'
+import { isDeviceIntakeField, resolveJobSubject } from '@/features/service-orders/lib/vertical-config'
 import { recordServiceOrderPayment } from '@/features/service-orders/services/service-order-finance.service'
 import { usePaymentMethods } from '@/features/settings/hooks/use-payment-methods'
 import { getPaymentMethodDisplay, buildQuickCashOptions } from '@/features/pos/lib/payment-method-display'
@@ -100,7 +101,7 @@ const CORE_STATUS_STEPS = [
   {
     status: 'Diterima' as const,
     label: '1. Diterima',
-    sublabel: 'Tanda Terima Servis',
+    sublabel: 'Tanda Terima',
     icon: Inbox,
     index: 0,
   },
@@ -114,14 +115,14 @@ const CORE_STATUS_STEPS = [
   {
     status: 'Dikerjakan' as const,
     label: '3. Dikerjakan',
-    sublabel: 'Proses Perbaikan',
+    sublabel: 'Proses Pengerjaan',
     icon: Wrench,
     index: 2,
   },
   {
     status: 'Selesai' as const,
     label: '4. Selesai',
-    sublabel: 'Siap Diambil di Toko',
+    sublabel: 'Siap Diambil',
     icon: CheckCircle2,
     index: 3,
   },
@@ -142,7 +143,7 @@ const CORE_STATUS_STEPS = [
   {
     status: 'Batal' as const,
     label: 'Batal',
-    sublabel: 'Servis Dibatalkan',
+    sublabel: 'Pesanan Dibatalkan',
     icon: XCircle,
     index: -1,
   },
@@ -223,8 +224,9 @@ export function ServiceOrderDetailPage() {
       phone: customer?.phone,
       address: customer?.address || customer?.city,
     },
-    device: [order.deviceBrand, order.deviceModel].filter(Boolean).join(' ') || order.jobCategory || order.description,
+    device: resolveJobSubject(order, vertical) || order.jobCategory || order.description,
     problem: order.complaint || order.description,
+    labels: { device: vertical.subjectLabel, problem: vertical.complaintLabel },
     cost: order.cost,
     summary: {
       subtotal: order.cost,
@@ -505,23 +507,23 @@ export function ServiceOrderDetailPage() {
       }
     >
       <div className="space-y-6">
-        {/* Panel Alur Status Servis (Di atas menu / konten detail servis) */}
+        {/* Panel Alur Status (Di atas menu / konten detail) */}
         <Card className="gap-4 p-4 border-border/80 shadow-xs">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b pb-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Status Servis:
+                Status Pengerjaan:
               </span>
               <StatusBadge label={order.status} tone={tone(order.status)} />
               {order.technicianName && (
                 <span className="text-xs text-muted-foreground">
-                  Teknisi: <span className="font-medium text-foreground">{order.technicianName}</span>
+                  {vertical.technicianLabel}: <span className="font-medium text-foreground">{order.technicianName}</span>
                 </span>
               )}
               {order.status === 'Selesai' && (
                 <span className="flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900 dark:text-amber-200">
                   <CheckCircle2 className="size-3" />
-                  Siap Diambil (Unit Masih di Toko)
+                  Selesai & Siap Diambil
                 </span>
               )}
               {order.status === 'Diambil' && (
@@ -602,7 +604,7 @@ export function ServiceOrderDetailPage() {
             )}
           </div>
 
-          {/* Tombol Alur Proses Servis */}
+          {/* Tombol Alur Proses */}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
             {CORE_STATUS_STEPS.map((step) => {
               const StepIcon = step.icon
@@ -702,7 +704,7 @@ export function ServiceOrderDetailPage() {
                   <Textarea value={editDiagnosis} onChange={(event) => setEditDiagnosis(event.target.value)} className="min-h-[64px]" />
                 </label>
                 <label className="flex flex-col gap-1 text-xs font-medium">
-                  {t('service_orders.technician')}
+                  {vertical.technicianLabel}
                   <Input value={editTechnician} onChange={(event) => setEditTechnician(event.target.value)} className="h-10" />
                 </label>
                 <label className="flex flex-col gap-1 text-xs font-medium">
@@ -714,7 +716,7 @@ export function ServiceOrderDetailPage() {
                   <Textarea value={editNotes} onChange={(event) => setEditNotes(event.target.value)} className="min-h-[56px]" />
                 </label>
                 {vertical.intakeFields
-                  .filter((field) => !['deviceBrand', 'deviceModel', 'deviceSerial', 'accessories'].includes(field.key))
+                  .filter((field) => !isDeviceIntakeField(field.key))
                   .map((field) => (
                     <label key={field.key} className="flex flex-col gap-1 text-xs font-medium">
                       {field.label}
@@ -733,7 +735,7 @@ export function ServiceOrderDetailPage() {
                     <div className="flex flex-col gap-2 sm:col-span-2">
                       <p className="text-xs font-medium text-muted-foreground">{t('service_orders.custom_fields', { defaultValue: 'Field tambahan' })}</p>
                       {extra.length === 0 ? (
-                        <p className="text-xs text-muted-foreground">{t('service_orders.no_custom_fields', { defaultValue: 'Belum ada. Tambah jika perlu (mis. serial, warna, catatan teknisi).' })}</p>
+                        <p className="text-xs text-muted-foreground">{t('service_orders.no_custom_fields', { defaultValue: 'Belum ada. Tambah jika perlu (mis. nomor seri, warna, catatan).' })}</p>
                       ) : null}
                       {extra.map((k) => (
                         <div key={k} className="flex items-center gap-2">
@@ -771,14 +773,16 @@ export function ServiceOrderDetailPage() {
                     <p className="text-xs text-muted-foreground">{vertical.jobCategoryLabel}</p>
                     <p className="font-medium">{order.jobCategory || '-'}</p>
                   </div>
+                  {(order.deviceBrand || order.deviceModel) && (
+                    <div>
+                      <p className="text-xs text-muted-foreground">{vertical.subjectLabel}</p>
+                      <p className="font-medium">
+                        {[order.deviceBrand, order.deviceModel].filter(Boolean).join(' ')}
+                      </p>
+                    </div>
+                  )}
                   <div>
-                    <p className="text-xs text-muted-foreground">{t('service_orders.device')}</p>
-                    <p className="font-medium">
-                      {[order.deviceBrand, order.deviceModel].filter(Boolean).join(' ') || '-'}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">{t('service_orders.technician')}</p>
+                    <p className="text-xs text-muted-foreground">{vertical.technicianLabel}</p>
                     <p className="font-medium">{order.technicianName || '-'}</p>
                   </div>
                   {order.deviceSerial && (
@@ -789,12 +793,12 @@ export function ServiceOrderDetailPage() {
                   )}
                   {order.accessories && (
                     <div>
-                      <p className="text-xs text-muted-foreground">{t('service_orders.accessories')}</p>
+                      <p className="text-xs text-muted-foreground">{vertical.accessoriesLabel}</p>
                       <p className="font-medium">{order.accessories}</p>
                     </div>
                   )}
                   {vertical.intakeFields
-                    .filter((field) => !['deviceBrand', 'deviceModel', 'deviceSerial', 'accessories'].includes(field.key))
+                    .filter((field) => !isDeviceIntakeField(field.key))
                     .map((field) => {
                       const value = order.details?.[field.key]
                       if (!value) return null
@@ -869,7 +873,7 @@ export function ServiceOrderDetailPage() {
                     }
                     onRemove={() => setEditLines((prev) => prev.filter((item) => item.id !== line.id))}
                     onSaveAsCatalog={() => {
-                      saveJobLineAsCatalogService(line, order.jobCategory || 'Jasa Servis')
+                      saveJobLineAsCatalogService(line, order.jobCategory || vertical.jobCategoryLabel)
                         .then(() => toast.success(t('service_orders.saved_as_service')))
                         .catch((error) => toast.error(error instanceof Error ? error.message : t('common.error_generic')))
                     }}
@@ -1263,6 +1267,7 @@ export function ServiceOrderDetailPage() {
         onOpenChange={setLabelDialogOpen}
         order={order}
         customerPhone={customer?.phone}
+        vertical={vertical}
       />
     </PageShell>
   )

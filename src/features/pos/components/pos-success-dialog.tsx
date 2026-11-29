@@ -82,7 +82,7 @@ export function PosSuccessDialog({
               {onPrintLabel && (
                 <DropdownMenuItem onClick={onPrintLabel}>
                   <Barcode className="mr-2 h-4 w-4" />
-                  Stiker Label Unit (Thermal)
+                  Stiker Label Order (Thermal)
                 </DropdownMenuItem>
               )}
             </DropdownMenuContent>

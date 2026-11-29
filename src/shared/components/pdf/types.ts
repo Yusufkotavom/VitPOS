@@ -76,6 +76,7 @@ export type PdfServiceData = {
   code: string
   date: string
   customer: PdfCustomer
+  /** Intake subject: device name, order item, or job title depending on the vertical */
   device: string
   problem: string
   cost: number
@@ -83,6 +84,11 @@ export type PdfServiceData = {
   items?: PdfLineItem[]
   warranty?: PdfWarrantyInfo
   payments?: PdfPaymentRow[]
+  /** Overrides the generic "Perangkat" / "Kerusakan" labels for non-device verticals */
+  labels?: {
+    device?: string
+    problem?: string
+  }
 }
 
 export type PdfReceiptData = {
@@ -135,7 +141,7 @@ export type PdfData = PdfInvoiceData | PdfServiceData | PdfReceiptData | PdfPaym
 
 export const labels = {
   invoice: 'INVOICE',
-  service: 'SERVICE ORDER',
+  service: 'ORDER',
   receipt: 'STRUK',
   payment: 'BUKTI PEMBAYARAN',
   'sales-order': 'SURAT PESANAN',
@@ -158,8 +164,8 @@ export const labels = {
   notes: 'Catatan',
   paymentMethod: 'Pembayaran',
   cashier: 'Kasir',
-  device: 'Perangkat',
-  problem: 'Kerusakan',
+  device: 'Item / Unit',
+  problem: 'Keterangan',
   cost: 'Biaya',
   change: 'Kembali',
 }

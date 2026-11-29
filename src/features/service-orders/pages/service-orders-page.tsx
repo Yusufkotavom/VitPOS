@@ -18,6 +18,7 @@ import { ContentCard } from '@/shared/components/display/content-card'
 import { StatusBadge } from '@/shared/components/display/status-badge'
 import { EmptyState } from '@/shared/components/feedback/empty-state'
 import { isWarrantyExpired, resolveServiceWarranty } from '@/features/service-orders/lib/warranty'
+import { resolveJobSubject, type ServiceVerticalConfig } from '@/features/service-orders/lib/vertical-config'
 import { PageShell } from '@/shared/components/layout/page-shell'
 
 type Tone = 'success' | 'warning' | 'danger' | 'info' | 'neutral'
@@ -54,9 +55,17 @@ function isOverdue(row: { status: string; estimatedCompletion?: string }) {
   return new Date(row.estimatedCompletion).getTime() < Date.now()
 }
 
-function deviceLabel(row: { deviceBrand?: string; deviceModel?: string; jobCategory?: string; description: string }) {
-  const device = [row.deviceBrand, row.deviceModel].filter(Boolean).join(' ')
-  return device || row.jobCategory || row.description
+function jobLabel(
+  row: {
+    deviceBrand?: string
+    deviceModel?: string
+    jobCategory?: string
+    description: string
+    details?: Record<string, string>
+  },
+  vertical: ServiceVerticalConfig,
+) {
+  return resolveJobSubject(row, vertical) || row.jobCategory || row.description
 }
 
 export function ServiceOrdersPage() {
@@ -309,7 +318,7 @@ export function ServiceOrdersPage() {
             columns={[
               { key: 'code', header: t('common.code'), sortable: true, render: (row) => <Link to={`/service-orders/${row.id}`} className="font-medium text-primary hover:underline">{row.code}</Link> },
               { key: 'customerName', header: t('common.customer'), sortable: true },
-              { key: 'description', header: t('service_orders.job'), render: (row) => deviceLabel(row) },
+              { key: 'description', header: t('service_orders.job'), render: (row) => jobLabel(row, vertical) },
               { key: 'date', header: t('common.date'), sortable: true },
               { key: 'cost', header: t('service_orders.cost'), sortable: true, render: (row) => formatCurrency(row.cost) },
               { key: 'status', header: t('common.status'), render: (row) => <StatusBadge label={row.status} tone={tone(row.status)} /> },
@@ -355,7 +364,7 @@ export function ServiceOrdersPage() {
                             <span className="text-[11px] font-medium text-amber-600">{t('service_orders.priority_mendesak')}</span>
                           ) : null}
                         </div>
-                        <p className="line-clamp-2 text-sm font-medium leading-tight">{deviceLabel(row)}</p>
+                        <p className="line-clamp-2 text-sm font-medium leading-tight">{jobLabel(row, vertical)}</p>
                         <p className="truncate text-xs text-muted-foreground">{row.customerName}</p>
                         <div className="flex items-center justify-between pt-1">
                           <span className="text-sm font-semibold">{formatCurrency(row.cost)}</span>

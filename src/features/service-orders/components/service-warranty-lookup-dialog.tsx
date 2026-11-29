@@ -4,11 +4,11 @@ import {
   Calendar,
   ExternalLink,
   MessageSquare,
+  Package,
   Search,
   ShieldAlert,
   ShieldCheck,
   ShieldX,
-  Smartphone,
   User,
   X,
 } from 'lucide-react'
@@ -32,6 +32,7 @@ import {
   isWarrantyExpired,
   resolveServiceWarranty,
 } from '@/features/service-orders/lib/warranty'
+import { resolveJobSubject } from '@/features/service-orders/lib/vertical-config'
 import type { LocalServiceOrder } from '@/services/local-db/schema'
 
 export type ServiceWarrantyLookupDialogProps = {
@@ -67,8 +68,12 @@ export function ServiceWarrantyLookupDialog({
           .join(' ')
           .toLowerCase()
           .includes(trimmed)
+        const detailMatch = Object.values(order.details ?? {})
+          .join(' ')
+          .toLowerCase()
+          .includes(trimmed)
         const descMatch = (order.description || '').toLowerCase().includes(trimmed)
-        return codeMatch || customerMatch || deviceMatch || descMatch
+        return codeMatch || customerMatch || deviceMatch || detailMatch || descMatch
       })
       .slice(0, 10)
   }, [serviceOrders, trimmed])
@@ -86,11 +91,9 @@ export function ServiceWarrantyLookupDialog({
         : `Garansi AKTIF (${remainingDays} hari tersisa, s/d ${new Date(resolved.warrantyEndDate).toLocaleDateString('id-ID')})`
     }
 
-    const device =
-      [order.deviceBrand, order.deviceModel].filter(Boolean).join(' ') ||
-      order.jobCategory ||
-      order.description
-    const text = `🛡️ *INFO GARANSI SERVIS*\n─────────────────\n*No Servis:* ${order.code}\n*Pelanggan:* ${order.customerName}\n*Perangkat:* ${device}\n*Status Garansi:* ${statusText}\n─────────────────\nTerima kasih.`
+    const subject =
+      resolveJobSubject(order) || order.jobCategory || order.description
+    const text = `🛡️ *INFO GARANSI*\n─────────────────\n*No Order:* ${order.code}\n*Pelanggan:* ${order.customerName}\n*Item / Pesanan:* ${subject}\n*Status Garansi:* ${statusText}\n─────────────────\nTerima kasih.`
     window.open(buildWhatsAppLink(phone, text), '_blank')
   }
 
@@ -104,10 +107,10 @@ export function ServiceWarrantyLookupDialog({
             </div>
             <div>
               <DialogTitle className="text-base font-semibold">
-                Cek Garansi Servis Cepat
+                Cek Garansi Cepat
               </DialogTitle>
               <DialogDescription className="text-xs">
-                Scan barcode stiker unit atau ketik nomor nota / nama pelanggan.
+                Scan barcode label atau ketik nomor nota / nama pelanggan.
               </DialogDescription>
             </div>
           </div>
@@ -138,7 +141,7 @@ export function ServiceWarrantyLookupDialog({
           {!trimmed ? (
             <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-10 text-center text-muted-foreground">
               <ShieldCheck className="mb-2 size-10 opacity-30" />
-              <p className="text-sm font-medium">Masukkan nomor nota atau scan barcode servis</p>
+              <p className="text-sm font-medium">Masukkan nomor nota atau scan barcode order</p>
               <p className="text-xs">
                 Masa garansi akan langsung terdeteksi beserta sisa hari dan status klaim.
               </p>
@@ -146,15 +149,15 @@ export function ServiceWarrantyLookupDialog({
           ) : matches.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-10 text-center text-muted-foreground">
               <ShieldAlert className="mb-2 size-10 text-amber-500 opacity-60" />
-              <p className="text-sm font-medium">Data servis tidak ditemukan</p>
+              <p className="text-sm font-medium">Data order tidak ditemukan</p>
               <p className="text-xs">
-                Tidak ada riwayat servis yang cocok dengan &quot;{keyword}&quot;.
+                Tidak ada riwayat order yang cocok dengan &quot;{keyword}&quot;.
               </p>
             </div>
           ) : (
             <div className="space-y-3">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Ditemukan ({matches.length}) Servis:
+                Ditemukan ({matches.length}) Order:
               </p>
               {matches.map((order) => {
                 const resolved = resolveServiceWarranty(order)
@@ -218,9 +221,10 @@ export function ServiceWarrantyLookupDialog({
                           <span className="font-medium text-foreground">{order.customerName}</span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                          <Smartphone className="size-3.5" />
+                          <Package className="size-3.5" />
                           <span>
-                            {[order.deviceBrand, order.deviceModel].filter(Boolean).join(' ') ||
+                            {resolveJobSubject(order) ||
+                              order.jobCategory ||
                               order.description}
                           </span>
                         </div>

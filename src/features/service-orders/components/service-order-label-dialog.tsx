@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/select'
 import { formatDateTime } from '@/lib/date'
 import { usePdfSettings } from '@/shared/components/pdf/use-pdf-settings'
+import { resolveJobSubject, type ServiceVerticalConfig } from '@/features/service-orders/lib/vertical-config'
 import type { LocalServiceOrder } from '@/services/local-db/schema'
 
 export type ServiceOrderLabelDialogProps = {
@@ -30,6 +31,7 @@ export type ServiceOrderLabelDialogProps = {
   order: LocalServiceOrder
   storeName?: string
   customerPhone?: string
+  vertical?: ServiceVerticalConfig
 }
 
 type LabelSize = '50x30' | '40x30' | '58mm'
@@ -40,6 +42,7 @@ export function ServiceOrderLabelDialog({
   order,
   storeName,
   customerPhone = '',
+  vertical,
 }: ServiceOrderLabelDialogProps) {
   const pdfSettings = usePdfSettings()
   const effectiveStoreName = storeName || pdfSettings.companyName || 'KOTACOM POS'
@@ -66,11 +69,12 @@ export function ServiceOrderLabelDialog({
     return () => clearTimeout(timer)
   }, [open, order.code, size])
 
-  const deviceText =
-    [order.deviceBrand, order.deviceModel].filter(Boolean).join(' ') ||
+  const subjectLabel = vertical?.subjectLabel ?? 'Item'
+  const subjectText =
+    resolveJobSubject(order, vertical) ||
     order.jobCategory ||
     order.description ||
-    'Perangkat'
+    subjectLabel
 
   const problemText = order.complaint || order.description || '-'
   const dateFormatted = formatDateTime(order.date)
@@ -91,7 +95,7 @@ export function ServiceOrderLabelDialog({
       <!DOCTYPE html>
       <html>
       <head>
-        <title>Label Servis - ${order.code}</title>
+        <title>Label ${order.code}</title>
         <style>
           @page {
             size: ${widthMm} ${heightMm};
@@ -186,10 +190,10 @@ export function ServiceOrderLabelDialog({
               <span>${customerPhone || ''}</span>
             </div>
             <div class="row-full">
-              <span class="bold">Unit:</span> ${deviceText}
+              <span class="bold">${subjectLabel}:</span> ${subjectText}
             </div>
             <div class="row-full">
-              <span class="bold">Klh:</span> ${problemText}
+              <span class="bold">Ket:</span> ${problemText}
             </div>
           </div>
         </div>
@@ -218,10 +222,10 @@ export function ServiceOrderLabelDialog({
             </div>
             <div>
               <DialogTitle className="text-base font-semibold">
-                Cetak Stiker Label Unit Servis
+                Cetak Stiker Label Order
               </DialogTitle>
               <DialogDescription className="text-xs">
-                Ditempel langsung pada fisik unit (laptop, printer, HP) agar tidak tertukar.
+                Tempel pada unit / berkas pesanan agar mudah dilacak dan tidak tertukar.
               </DialogDescription>
             </div>
           </div>
@@ -283,11 +287,11 @@ export function ServiceOrderLabelDialog({
                   <span>{customerPhone || ''}</span>
                 </div>
                 <div className="truncate mt-0.5">
-                  <span className="font-semibold">Unit: </span>
-                  {deviceText}
+                  <span className="font-semibold">{subjectLabel}: </span>
+                  {subjectText}
                 </div>
                 <div className="truncate text-gray-700">
-                  <span className="font-semibold">Klh: </span>
+                  <span className="font-semibold">Ket: </span>
                   {problemText}
                 </div>
               </div>

@@ -107,7 +107,7 @@ describe('ServiceOrderStatusDialog', () => {
     fireEvent.click(dikerjakanBtn)
 
     // Type a status note
-    const noteInput = screen.getByPlaceholderText(/Contoh: Menunggu suku cadang/i)
+    const noteInput = screen.getByPlaceholderText(/Contoh: Menunggu bahan/i)
     fireEvent.change(noteInput, { target: { value: 'Sedang proses reballing chipset' } })
 
     // Submit save & open WA
@@ -178,10 +178,10 @@ describe('ServiceOrderStatusDialog', () => {
     const selesaiBtn = screen.getByRole('button', { name: /^Selesai/i })
     fireEvent.click(selesaiBtn)
 
-    expect(screen.getByText(/Berikan Garansi Servis/i)).toBeInTheDocument()
+    expect(screen.getByText(/Berikan Garansi/i)).toBeInTheDocument()
 
     // Check warranty
-    const warrantyCheckbox = screen.getByLabelText(/Berikan Garansi Servis/i)
+    const warrantyCheckbox = screen.getByLabelText(/Berikan Garansi/i)
     fireEvent.click(warrantyCheckbox)
 
     const submitBtn = screen.getByRole('button', { name: /Simpan & Buka WhatsApp/i })

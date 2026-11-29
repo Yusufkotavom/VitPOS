@@ -12,6 +12,8 @@ import { usePaymentMethods } from '@/features/settings/hooks/use-payment-methods
 import { CurrencyInput } from '@/shared/components/forms/currency-input'
 import { getPaymentMethodDisplay, buildQuickCashOptions } from '@/features/pos/lib/payment-method-display'
 import { sumJobLines } from '@/features/service-orders/lib/job-lines'
+import { resolveJobSubject } from '@/features/service-orders/lib/vertical-config'
+import { useServiceVertical } from '@/features/service-orders/hooks/use-service-vertical'
 import { ServiceSuccessFlow, type ServiceSuccessMeta } from '@/features/service-orders/components/service-success-flow'
 import type { PosOrderSummary } from '@/features/pos/types/pos-order.types'
 
@@ -30,6 +32,7 @@ export function SocPaymentSummary({
 }) {
   const { t } = useTranslation()
   const store = useServiceOrderCreateStore()
+  const vertical = useServiceVertical()
   const dbMethods = usePaymentMethods()
   const activeMethods = dbMethods && dbMethods.length > 0
     ? dbMethods.filter((method) => method.status === 'Aktif')
@@ -68,7 +71,11 @@ export function SocPaymentSummary({
     setProcessing(true)
     try {
       const meta: ServiceSuccessMeta = {
-        device: [store.deviceBrand, store.deviceModel].filter(Boolean).join(' ') || store.jobCategory || '-',
+        subject:
+          resolveJobSubject(
+            { deviceBrand: store.deviceBrand, deviceModel: store.deviceModel, jobCategory: store.jobCategory, details: store.details },
+            vertical,
+          ) || '-',
         complaint: store.complaint,
         estimatedCompletion: store.estimatedCompletion,
       }

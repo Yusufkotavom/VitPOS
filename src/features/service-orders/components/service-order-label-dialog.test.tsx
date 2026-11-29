@@ -54,7 +54,7 @@ describe('ServiceOrderLabelDialog', () => {
       />,
     )
 
-    expect(screen.getByText('Cetak Stiker Label Unit Servis')).toBeDefined()
+    expect(screen.getByText('Cetak Stiker Label Order')).toBeDefined()
     expect(screen.getByText('SRV-00101')).toBeDefined()
     expect(screen.getByText('Ahmad Dahlan')).toBeDefined()
     expect(screen.getByText('081999888777')).toBeDefined()

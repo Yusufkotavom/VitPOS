@@ -75,6 +75,8 @@ function ServicePage({
   const t = pdfLabels[lang]
   const remaining = Math.max(0, data.cost - (data.summary.paidTotal || 0))
   const showItemsTable = data.items && data.items.length > 0
+  const deviceLabel = data.labels?.device || t.device
+  const problemLabel = data.labels?.problem || t.problem
 
   return (
     <Page size="A4" style={[baseStyles.page, { backgroundColor: theme.pageBg, color: theme.bodyText }]}>
@@ -111,7 +113,7 @@ function ServicePage({
             ) : null}
           </View>
           <View style={baseStyles.invoiceMeta}>
-            <Text style={[baseStyles.invoiceLabel, contrastSoft(theme)]}>{t.serviceLabel || 'DOKUMEN SERVIS'}</Text>
+            <Text style={[baseStyles.invoiceLabel, contrastSoft(theme)]}>{t.serviceLabel || 'DOKUMEN ORDER'}</Text>
             <Text style={[baseStyles.invoiceTitle, { color: theme.titleColor }]}>{t.serviceTitle}</Text>
             <Text
               style={[
@@ -142,11 +144,11 @@ function ServicePage({
         <View style={[baseStyles.infoCard, { backgroundColor: theme.cardBg, borderColor: theme.sectionBorder }]}>
           <Text style={[baseStyles.sectionEyebrow, { color: theme.accentColor }]}>{t.serviceDetails}</Text>
           <Text style={[baseStyles.detailTitle, { color: theme.bodyText }]}>
-            {t.device}: {data.device}
+            {deviceLabel}: {data.device}
           </Text>
           {data.problem ? (
             <Text style={[baseStyles.detailText, { color: theme.mutedText }]}>
-              {t.problem}: {data.problem}
+              {problemLabel}: {data.problem}
             </Text>
           ) : null}
         </View>

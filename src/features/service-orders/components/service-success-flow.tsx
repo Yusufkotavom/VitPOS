@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { PosSuccessDialog } from '@/features/pos/components/pos-success-dialog'
 import { ReceiptPrintLayout } from '@/features/pos/components/receipt-print-layout'
 import { ServiceOrderLabelDialog } from '@/features/service-orders/components/service-order-label-dialog'
+import { useServiceVertical } from '@/features/service-orders/hooks/use-service-vertical'
 import { printPage } from '@/lib/print'
 import { formatDateTime } from '@/lib/date'
 import { formatCurrency } from '@/lib/format-currency'
@@ -16,7 +17,7 @@ import type { PosOrderSummary } from '@/features/pos/types/pos-order.types'
 import type { LocalServiceOrder } from '@/services/local-db/schema'
 
 export type ServiceSuccessMeta = {
-  device: string
+  subject: string
   complaint: string
   estimatedCompletion?: string
 }
@@ -31,6 +32,7 @@ export function ServiceSuccessFlow({
   onClose: () => void
 }) {
   const { t } = useTranslation()
+  const vertical = useServiceVertical()
   const { downloadPdf } = usePdf()
   const [labelDialogOpen, setLabelDialogOpen] = useState(false)
   const [serviceOrderRecord, setServiceOrderRecord] = useState<LocalServiceOrder | null>(null)
@@ -49,9 +51,9 @@ export function ServiceSuccessFlow({
         customerId: order.customerId ?? undefined,
         date: order.date.toISOString(),
         status: 'Diterima',
-        deviceBrand: meta?.device,
+        deviceBrand: meta?.subject,
         complaint: meta?.complaint,
-        description: meta?.complaint || meta?.device || '',
+        description: meta?.complaint || meta?.subject || '',
         cost: order.total,
         paidTotal: order.amountPaid,
         version: 1,
@@ -79,7 +81,7 @@ export function ServiceSuccessFlow({
       code: order.code,
       date: order.date.toLocaleDateString('id-ID'),
       customer_name: order.customerName ?? 'Umum',
-      device: meta?.device || '-',
+      device: meta?.subject || '-',
       problem: meta?.complaint ?? '',
       status: 'Diterima',
       cost: formatCurrency(order.total),
@@ -105,8 +107,9 @@ export function ServiceSuccessFlow({
       code: order.code,
       date: formatDateTime(order.date),
       customer: { name: order.customerName ?? 'Umum' },
-      device: meta?.device || '-',
+      device: meta?.subject || '-',
       problem: meta?.complaint ?? '',
+      labels: { device: vertical.subjectLabel, problem: vertical.complaintLabel },
       cost: order.total,
       summary: {
         subtotal: order.subtotal,
@@ -145,6 +148,7 @@ export function ServiceSuccessFlow({
           open={labelDialogOpen}
           onOpenChange={setLabelDialogOpen}
           order={serviceOrderRecord}
+          vertical={vertical}
         />
       )}
     </>
