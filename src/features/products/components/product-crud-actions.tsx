@@ -13,6 +13,7 @@ import { ProductForm } from '@/features/products/components/product-form'
 import { ProductBarcodeLabelDialog } from '@/features/products/components/product-barcode-label-dialog'
 import { mapProductFormToRecord, mapProductRecordToFormValues, type ProductFormValues } from '@/features/products/schemas/product-form-schema'
 import { canDeleteProduct } from '@/shared/lib/delete-guard'
+import { removeProduct } from '@/features/products/lib/delete-product'
 import { productRepository } from '@/services/local-db/repository'
 import { localDb } from '@/services/local-db/client'
 import { recordStockAdjustmentJournal } from '@/services/accounting/accounting-integration'
@@ -24,20 +25,17 @@ export function ProductCrudActions({ product }: { product?: LocalProduct }) {
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [barcodeOpen, setBarcodeOpen] = useState(false)
   const [editProduct, setEditProduct] = useState<LocalProduct | undefined>()
-  const [hasReferences, setHasReferences] = useState(false)
-  const [referenceReason, setReferenceReason] = useState<string>()
+  const [deleteWarning, setDeleteWarning] = useState<string>()
   const isEdit = Boolean(product)
 
   useEffect(() => {
     if (!product) {
-      setHasReferences(false)
-      setReferenceReason(undefined)
+      setDeleteWarning(undefined)
       return
     }
     const tenantId = resolveTenantId(product.tenantId)
     canDeleteProduct(product.id, tenantId).then((result) => {
-      setHasReferences(!result.allowed)
-      setReferenceReason(result.reason)
+      setDeleteWarning(result.allowed ? result.warning : undefined)
     })
   }, [product])
 
@@ -132,7 +130,6 @@ export function ProductCrudActions({ product }: { product?: LocalProduct }) {
 
   async function handleDelete() {
     if (!product) return
-    // Safety net: cek sekali lagi sebelum hapus
     const tenantId = resolveTenantId(product.tenantId)
     const guard = await canDeleteProduct(product.id, tenantId)
     if (!guard.allowed) {
@@ -141,7 +138,7 @@ export function ProductCrudActions({ product }: { product?: LocalProduct }) {
       return
     }
     try {
-      await productRepository.remove(product.id)
+      await removeProduct(product.id, tenantId)
       toast.success(t('products.deleted'))
       setDeleteOpen(false)
     } catch (error) {
@@ -190,11 +187,11 @@ export function ProductCrudActions({ product }: { product?: LocalProduct }) {
           <Tooltip>
             <TooltipTrigger asChild>
               <span tabIndex={0}>
-                <Button variant="destructive" size="sm" disabled={hasReferences} onClick={() => setDeleteOpen(true)}><Trash2Icon data-icon="inline-start" />{t('common.delete')}</Button>
+                <Button variant="destructive" size="sm" onClick={() => setDeleteOpen(true)}><Trash2Icon data-icon="inline-start" />{t('common.delete')}</Button>
               </span>
             </TooltipTrigger>
-            {hasReferences && referenceReason ? (
-              <TooltipContent side="bottom" className="text-xs max-w-48">{referenceReason}</TooltipContent>
+            {deleteWarning ? (
+              <TooltipContent side="bottom" className="text-xs max-w-48">{deleteWarning}</TooltipContent>
             ) : null}
           </Tooltip>
           <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
@@ -203,6 +200,11 @@ export function ProductCrudActions({ product }: { product?: LocalProduct }) {
                 <DialogTitle>{t('products.delete_title')}</DialogTitle>
                 <DialogDescription>{t('products.delete_confirm')}</DialogDescription>
               </DialogHeader>
+              {deleteWarning ? (
+                <p className="rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
+                  {deleteWarning}
+                </p>
+              ) : null}
               <DialogFooter>
                 <DialogClose asChild>
                   <Button variant="outline">{t('common.cancel')}</Button>

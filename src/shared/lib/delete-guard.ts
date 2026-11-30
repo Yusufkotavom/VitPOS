@@ -3,6 +3,8 @@ import { localDb } from '@/services/local-db/client'
 export type DeleteGuardResult = {
   allowed: boolean
   reason?: string
+  /** Non-blocking info: entity masih dipakai, tapi tetap boleh dihapus */
+  warning?: string
 }
 
 /**
@@ -60,66 +62,73 @@ export async function canDeleteCashCategory(
   return { allowed: true }
 }
 
+export type ProductUsage = {
+  sales: number
+  purchases: number
+  returns: number
+  stockMovements: number
+  productionBatches: number
+  total: number
+}
+
 /**
- * Cek apakah produk bisa dihapus.
- * Tidak bisa jika sudah dipakai di penjualan, pembelian, retur, stok, atau produksi.
+ * Hitung seberapa sering produk dipakai di transaksi.
+ * Item transaksi menyimpan snapshot nama, jadi riwayat tetap utuh walau
+ * produknya dihapus — hitungan ini hanya untuk memberi peringatan.
+ */
+export async function getProductUsage(
+  productId: string,
+  tenantId: string,
+): Promise<ProductUsage> {
+  const sales = await localDb.salesOrderItems
+    .where('productId')
+    .equals(productId)
+    .count()
+
+  const purchases = await localDb.purchaseItems
+    .where('productId')
+    .equals(productId)
+    .count()
+
+  const returns = await localDb.returnItems
+    .where('productId')
+    .equals(productId)
+    .count()
+
+  const stockMovements = await localDb.stockMovements
+    .where('[tenantId+productId]')
+    .equals([tenantId, productId])
+    .count()
+
+  const productionBatches = await localDb.productionBatches
+    .where('[tenantId+productId]')
+    .equals([tenantId, productId])
+    .count()
+
+  return {
+    sales,
+    purchases,
+    returns,
+    stockMovements,
+    productionBatches,
+    total: sales + purchases + returns + stockMovements + productionBatches,
+  }
+}
+
+/**
+ * Produk selalu boleh dihapus. Riwayat transaksi menyimpan snapshot nama
+ * produk sehingga tidak ikut rusak saat produk dihapus.
+ * Jika produk pernah dipakai, kembalikan `warning` untuk ditampilkan ke user.
  */
 export async function canDeleteProduct(
   productId: string,
   tenantId: string,
 ): Promise<DeleteGuardResult> {
-  const soCount = await localDb.salesOrderItems
-    .where('productId')
-    .equals(productId)
-    .count()
-  if (soCount > 0) {
+  const usage = await getProductUsage(productId, tenantId)
+  if (usage.total > 0) {
     return {
-      allowed: false,
-      reason: `${soCount} item penjualan masih menggunakan produk ini`,
-    }
-  }
-
-  const poCount = await localDb.purchaseItems
-    .where('productId')
-    .equals(productId)
-    .count()
-  if (poCount > 0) {
-    return {
-      allowed: false,
-      reason: `${poCount} item pembelian masih menggunakan produk ini`,
-    }
-  }
-
-  const retCount = await localDb.returnItems
-    .where('productId')
-    .equals(productId)
-    .count()
-  if (retCount > 0) {
-    return {
-      allowed: false,
-      reason: `${retCount} item retur masih menggunakan produk ini`,
-    }
-  }
-
-  const smCount = await localDb.stockMovements
-    .where('[tenantId+productId]')
-    .equals([tenantId, productId])
-    .count()
-  if (smCount > 0) {
-    return {
-      allowed: false,
-      reason: `${smCount} pergerakan stok masih menggunakan produk ini`,
-    }
-  }
-
-  const pbCount = await localDb.productionBatches
-    .where('[tenantId+productId]')
-    .equals([tenantId, productId])
-    .count()
-  if (pbCount > 0) {
-    return {
-      allowed: false,
-      reason: `${pbCount} batch produksi masih menggunakan produk ini`,
+      allowed: true,
+      warning: `Produk ini dipakai di ${usage.total} transaksi. Riwayat transaksi tetap tersimpan.`,
     }
   }
 

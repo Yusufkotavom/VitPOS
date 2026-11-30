@@ -93,7 +93,7 @@ describe('canDeleteProduct', () => {
     await expect(canDeleteProduct('product-1', 'tenant-1')).resolves.toEqual({ allowed: true })
   })
 
-  it('blocks deletion when sales order items reference the product', async () => {
+  it('still allows deletion but warns when sales order items reference the product', async () => {
     mockAllCounts({
       salesOrderItems: 4,
       purchaseItems: 0,
@@ -103,7 +103,27 @@ describe('canDeleteProduct', () => {
     })
     const { canDeleteProduct } = await import('./delete-guard')
     const result = await canDeleteProduct('product-1', 'tenant-1')
-    expect(result.allowed).toBe(false)
-    expect(result.reason).toContain('4')
+    expect(result.allowed).toBe(true)
+    expect(result.warning).toContain('4')
+  })
+
+  it('summarises total usage across transaction tables', async () => {
+    mockAllCounts({
+      salesOrderItems: 1,
+      purchaseItems: 2,
+      returnItems: 0,
+      stockMovements: 3,
+      productionBatches: 0,
+    })
+    const { getProductUsage } = await import('./delete-guard')
+    const usage = await getProductUsage('product-1', 'tenant-1')
+    expect(usage).toEqual({
+      sales: 1,
+      purchases: 2,
+      returns: 0,
+      stockMovements: 3,
+      productionBatches: 0,
+      total: 6,
+    })
   })
 })
